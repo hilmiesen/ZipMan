@@ -8,7 +8,7 @@ EXT=Contents/PlugIns/ZipManFinder.appex
 LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 # Derleme yoksa ya da kaynaklar daha yeniyse derle.
-if [[ ! -d $SRC ]] || [[ -n $(find Sources Resources vendor build.sh swiftc.sh -type f -newer $SRC/$EXT/Contents/MacOS/ZipManFinder) ]]; then ./build.sh
+if [[ ! -d $SRC ]] || [[ -n $(find Sources Resources vendor LICENSE NOTICE build.sh swiftc.sh -type f -newer $SRC/$EXT/Contents/MacOS/ZipManFinder) ]]; then ./build.sh
 # Sertifika sonradan oluşturulduysa ad hoc derlemeyi onunla yenile.
 elif security find-identity -p codesigning | grep -q '"ZipMan Local"' && codesign -dv $SRC 2>&1 | grep -q 'Signature=adhoc'; then ./build.sh; fi
 

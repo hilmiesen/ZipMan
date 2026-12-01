@@ -1,5 +1,6 @@
 # Derleme çıktısı
 build/
+dist/
 *.dmg
 
 # macOS

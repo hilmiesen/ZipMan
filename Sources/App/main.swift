@@ -1,4 +1,5 @@
 import AppKit
+import FinderSync
 import UniformTypeIdentifiers
 
 // MARK: - Ortak yardımcılar
@@ -599,7 +600,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     func applicationDidFinishLaunching(_ n: Notification) {
         launched = true
-        DispatchQueue.main.async { if self.windows.isEmpty && !Task.busy && !self.fromFinderMenu { self.openPanel() } }
+        DispatchQueue.main.async { if self.windows.isEmpty && !Task.busy && !self.fromFinderMenu { self.welcome(); self.openPanel() } }
     }
     func application(_ a: NSApplication, open urls: [URL]) { urls.filter(\.isFileURL).forEach(open) }
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows v: Bool) -> Bool { if !v { openPanel() }; return true }
@@ -673,13 +674,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpen: t) { e in if let e { NSLog("ZipMan default: %@ %@", t.identifier, "\(e)") } }
         }
     }
+    /// DMG'den veya karantina altında geçici bir yoldan çalışıyorsa Finder eklentisi kalıcı olmaz.
+    static func needsMove(_ path: String) -> Bool { path.hasPrefix("/Volumes/") || path.contains("/AppTranslocation/") }
+
+    /// İlk açılışta bir kez: Applications'a taşıma uyarısı ya da Finder menüsünü açma önerisi.
+    private func welcome() {
+        if Self.needsMove(Bundle.main.bundlePath) {
+            _ = alert("Move ZipMan to Applications", "Drag ZipMan to the Applications folder and open it from there. The Finder menu does not work reliably from this location.")
+            return
+        }
+        let key = "welcomeShown"
+        if UserDefaults.standard.bool(forKey: key) || FIFinderSyncController.isExtensionEnabled { return }
+        UserDefaults.standard.set(true, forKey: key)
+        if alert("Welcome to ZipMan", "Turn on the ZipMan extension to use it from the Finder right-click menu.\n\nIn macOS 15 it is in General ▸ Login Items & Extensions ▸ File Providers. You can do this later from ZipMan ▸ Finder Extension Settings…",
+                 buttons: ["Open Extension Settings", "Later"]) == 0 { extensionSettings() }
+    }
     @objc func extensionSettings() {
-        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")!)
+        if #available(macOS 15, *) { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")!) }
+        else { FIFinderSyncController.showExtensionManagementInterface() }
     }
     /// Derleme numarası (parantez içindeki) gösterilmez; yalnızca üç bölümlü sürüm.
     @objc func about() { NSApp.activate(ignoringOtherApps: true); NSApp.orderFrontStandardAboutPanel(options: [.version: ""]) }
     @objc func licenses() {
         if let u = Bundle.main.url(forResource: "7zip-License", withExtension: "txt") { NSWorkspace.shared.open(u) }
+    }
+    /// LICENSE ve NOTICE uzantısız; Finder'ın varsayılanına bırakmadan TextEdit'te açılır.
+    @objc func ownLicense() {
+        let urls = ["NOTICE", "LICENSE"].compactMap { Bundle.main.url(forResource: $0, withExtension: nil) }
+        guard let te = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.TextEdit"), !urls.isEmpty else { NSSound.beep(); return }
+        NSWorkspace.shared.open(urls, withApplicationAt: te, configuration: NSWorkspace.OpenConfiguration())
     }
 
     private func buildMenu() {
@@ -688,6 +711,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         func add(_ m: NSMenu, _ t: String, _ a: Selector, _ k: String = "", _ target: AnyObject? = nil) { m.addItem(withTitle: t, action: a, keyEquivalent: k).target = target }
         menu("ZipMan") { m in
             add(m, "About ZipMan", #selector(about), "", self)
+            add(m, "ZipMan License", #selector(ownLicense), "", self)
             add(m, "7-Zip License", #selector(licenses), "", self)
             m.addItem(.separator())
             add(m, "Make Default Archive App…", #selector(makeDefault), "", self)

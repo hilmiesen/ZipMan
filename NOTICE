@@ -1,0 +1,27 @@
+ZipMan
+Copyright © 2026 Hilmi Esen
+
+ZipMan is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+
+Third-party software
+--------------------
+
+ZipMan includes an unmodified copy of the 7-Zip command line program "7zz"
+(version 26.06), run as a separate program. The only change made to it is its
+macOS code signature.
+
+  7-Zip Copyright (C) 1999-2026 Igor Pavlov.
+
+7-Zip is NOT covered by the Apache License. Most of it is licensed under the
+GNU LGPL (version 2.1 or later), with the "unRAR license restriction" for some
+code and BSD 2-clause and 3-clause licenses for other code. The unRAR
+restriction means the RAR decompression code may not be used to develop a RAR
+(WinRAR) compatible archiver. The full text is in 7zip-License.txt, which is
+included in the application and in the "vendor" folder of the source code.
+
+  Project and source code:  https://www.7-zip.org/
+  Source code of releases:  https://github.com/ip7z/7zip/releases
+
+ZipMan is an independent project. It is not affiliated with or endorsed by
+7-Zip, Igor Pavlov, WinZip, WinRAR or Apple.

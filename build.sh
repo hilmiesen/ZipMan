@@ -9,7 +9,7 @@ zswiftc $T -O -target arm64-apple-macos13.0 -o $A/Contents/MacOS/ZipMan Sources/
 zswiftc $T -O -target arm64-apple-macos13.0 -parse-as-library -application-extension -module-name ZipManFinder \
   -Xlinker -e -Xlinker _NSExtensionMain -framework FinderSync -framework Cocoa -o $X/Contents/MacOS/ZipManFinder Sources/FinderExt/FinderSync.swift
 cp Resources/App-Info.plist $A/Contents/Info.plist; cp Resources/Ext-Info.plist $X/Contents/Info.plist
-cp vendor/7zz $A/Contents/Helpers/; cp vendor/7zip-License.txt Resources/ZipMan.icns $A/Contents/Resources/
+cp vendor/7zz $A/Contents/Helpers/; cp vendor/7zip-License.txt LICENSE NOTICE Resources/ZipMan.icns $A/Contents/Resources/
 xattr -cr $A
 # Ad hoc imzada macOS uygulamayı yalnızca derleme özetiyle tanır; her derlemede izinler yeniden sorulur.
 # Anahtarlıkta "ZipMan Local" adlı kod imzalama sertifikası varsa kimlik derlemeler arasında sabit kalır.
