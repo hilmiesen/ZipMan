@@ -1,0 +1,19 @@
+Install ZipMan
+==============
+
+Requires macOS 13 or later and Apple silicon (M1 or later).
+
+1. If ZipMan is already open, quit it.
+2. Drag ZipMan to the Applications folder in this window.
+3. Open ZipMan from Applications. ZipMan is not notarized by Apple, so macOS
+   blocks it the first time. Choose Done (not Move to Trash).
+4. Go to System Settings > Privacy & Security, scroll down to the message about
+   ZipMan and click Open Anyway. Do this only if you downloaded ZipMan from
+   https://github.com/hilmiesen/ZipMan and trust it.
+5. Turn on the Finder menu. ZipMan offers to open the right settings page.
+   macOS 15:        General > Login Items & Extensions > File Providers > ZipMan
+   macOS 13 and 14: Privacy & Security > Extensions
+
+To check the download, compare its SHA-256 with the one on the release page:
+
+   shasum -a 256 ~/Downloads/ZipMan-*.dmg

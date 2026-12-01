@@ -21,7 +21,7 @@ final class HashWindow: NSWindowController, NSTableViewDataSource, NSTableViewDe
         table.usesAlternatingRowBackgroundColors = true; table.style = .fullWidth
         table.columnAutoresizingStyle = .noColumnAutoresizing
         let scroll = NSScrollView(); scroll.documentView = table; scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
-        let label = NSTextField(labelWithString: "Compare with:")
+        let label = NSTextField(labelWithString: "Compare With:")
         expected.placeholderString = "Paste the expected hash here"; expected.delegate = self
         expected.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
         expected.cell?.isScrollable = true; expected.cell?.wraps = false
@@ -81,7 +81,7 @@ final class HashWindow: NSWindowController, NSTableViewDataSource, NSTableViewDe
                     + (h.algorithm.secure ? "" : "  (detects accidental damage only, not tampering)")
             } else if !results.contains(where: { $0.algorithm.length == e.count }) {
                 verdict.textColor = .secondaryLabelColor
-                verdict.stringValue = "A hash of this type was not calculated. Use “Compare with…” or “All hashes”."
+                verdict.stringValue = "A hash of this type was not calculated. Use “Compare With…” or “All Hashes”."
             } else { verdict.textColor = .systemRed; verdict.stringValue = "✗ No match" }
         } else { verdict.textColor = .secondaryLabelColor; verdict.stringValue = "This is not a complete hash." }
         table.reloadData()

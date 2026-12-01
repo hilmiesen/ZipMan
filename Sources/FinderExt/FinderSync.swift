@@ -25,14 +25,14 @@ final class FinderSync: FIFinderSync {
         if !all.contains(where: \.hasDirectoryPath) { // her dosyada: exe, msi, iso, docx… de açılabilir
             var stem = first.deletingPathExtension()
             if stem.pathExtension.lowercased() == "tar" { stem = stem.deletingPathExtension() }
-            add("Open archive", 0); add("Extract here", 1)
-            add(all.count == 1 ? "Extract to “\(stem.lastPathComponent)/”" : "Extract to separate folders", 2)
-            add("Test archive", 3)
+            add("Open Archive", 0); add("Extract Here", 1)
+            add(all.count == 1 ? "Extract to “\(stem.lastPathComponent)/”" : "Extract to Separate Folders", 2)
+            add("Test Archive", 3)
         }
         let n = name(all)
-        add("Add to archive…", 4); add("Compress to “\(n).7z”", 5); add("Compress to “\(n).zip”", 6)
+        add("Add to Archive…", 4); add("Compress to “\(n).7z”", 5); add("Compress to “\(n).zip”", 6)
         let hashes = NSMenu()
-        for (k, t) in ["CRC-32", "MD5", "SHA-1", "SHA-256", "SHA-512", "All hashes", "Compare with…"].enumerated() {
+        for (k, t) in ["CRC-32", "MD5", "SHA-1", "SHA-256", "SHA-512", "All Hashes", "Compare With…"].enumerated() {
             let m = NSMenuItem(title: t, action: #selector(act(_:)), keyEquivalent: ""); m.tag = 7 + k; hashes.addItem(m)
         }
         let h = NSMenuItem(title: "CRC / SHA", action: nil, keyEquivalent: ""); h.submenu = hashes; sub.addItem(h)

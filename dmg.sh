@@ -27,6 +27,7 @@ T=$(mktemp -d) # sistem geçici klasörü; macOS kendisi temizler
 ditto $SRC $T/ZipMan/ZipMan.app
 ln -s /Applications $T/ZipMan/Applications
 cp LICENSE NOTICE vendor/7zip-License.txt $T/ZipMan/
+cp "Resources/Read Me First.txt" $T/ZipMan/
 hdiutil create -quiet -volname "ZipMan $V" -srcfolder $T/ZipMan -fs HFS+ -format UDZO $DMG
 hdiutil verify -quiet $DMG
 (cd $OUT && shasum -a 256 ${DMG:t} > ${DMG:t}.sha256 && cat ${DMG:t}.sha256)

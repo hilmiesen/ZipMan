@@ -9,7 +9,7 @@ An archive manager for macOS built on the [7-Zip](https://www.7-zip.org/) engine
 ## Features
 
 - **Browse without extracting:** open archives in a window, walk through folders, open archives inside archives.
-- **Finder menu:** Open archive, Extract here, Extract to folder, Test, Add to archive, Compress to 7z or zip, checksums.
+- **Finder menu:** Open Archive, Extract Here, Extract to a folder, Test Archive, Add to Archive, Compress to 7z or zip, checksums.
 - **Create:** 7z, zip, tar, tar.gz and tar.xz, with compression levels. 7z and zip also support passwords (AES-256) and split volumes; 7z can encrypt file names.
 - **Edit:** add, delete and rename files inside 7z, zip, tar and compressed tar archives. Edit a file from an archive and ZipMan offers to update it. Every change is made on a copy, tested and compared before it replaces the original.
 - **Read:** formats supported by 7-Zip, such as RAR, ISO, CAB, DMG, WIM, MSI and many EXE files. These are read-only.
@@ -22,7 +22,7 @@ An archive manager for macOS built on the [7-Zip](https://www.7-zip.org/) engine
 
 ## Install
 
-1. Download the `.dmg` from the Releases page, open it and drag **ZipMan** to **Applications**.
+1. Download the `.dmg` from the Releases page, open it and drag **ZipMan** to **Applications**. The disk image also contains these steps in `Read Me First.txt`.
 2. Open ZipMan. ZipMan is not notarized by Apple, so macOS blocks it the first time. Choose **Done** (not Move to Trash).
 3. Go to **System Settings ▸ Privacy & Security**, scroll down to the message about ZipMan and click **Open Anyway**. Do this only if you downloaded ZipMan from this repository and trust it.
 4. ZipMan offers to open the extension settings. Turn on **ZipMan** there to get the Finder menu. In macOS 15 it is under **General ▸ Login Items & Extensions ▸ File Providers**; in macOS 13 and 14 look under **Privacy & Security ▸ Extensions**.
@@ -36,6 +36,10 @@ shasum -a 256 ~/Downloads/ZipMan-*.dmg
 ```
 
 Compare the result with the SHA-256 on the release page.
+
+## Updates
+
+When a new version is found, ZipMan asks before downloading it. The download is saved only if its SHA-256 matches the published one, and it is marked as quarantined, like a download from a browser. You install it yourself: quit ZipMan, open the disk image and drag ZipMan to Applications. If macOS blocks the new version, repeat step 3 of Install.
 
 ## Build from source
 
@@ -57,7 +61,7 @@ If a code signing certificate named `ZipMan Local` is in your keychain it is use
 
 ## Privacy
 
-ZipMan has no analytics and makes no network connections. Passwords are passed to the engine through a pipe, never on the command line, and are not stored.
+ZipMan has no analytics. Its only network connection is to GitHub, to check for updates: at most once a day automatically, and when you choose **Check for Updates…**. Nothing about you or your files is sent, but GitHub sees your IP address, as with any connection. To turn the daily check off, clear **ZipMan ▸ Check for Updates Automatically**. Passwords are passed to the engine through a pipe, never on the command line, and are not stored.
 
 ## License
 

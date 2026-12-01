@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 Engine.binary = URL(fileURLWithPath: CommandLine.arguments[1])
 let d = URL(fileURLWithPath: CommandLine.arguments[2]); let fm = FileManager.default
 var bad = 0
@@ -175,5 +176,28 @@ do {
     check(".app ve dosya birlikte", try Hasher7z.run([out("Bir ş.app"), out("bos.bin")], ids: ["MD5"]).map(\.file) == ["Bir ş.app", "bos.bin"])
     check("normal klasör paket değil", !Hasher7z.isBundle(out("hashdir")))
     check("parçalı tanınır", try Archive(v1, password: nil).isVolume && !A("e.zip").isVolume)
+} catch { print("✗ beklenmeyen hata:", error); bad += 1 }
+do {
+    check("sürüm karşılaştırma", Update.newer("v0.10.0", than: "0.9.9") && !Update.newer("0.7.0", than: "0.7.0") && !Update.newer("0.6.9", than: "0.7.0") && Update.newer("1.0.0", than: "0.99.99"))
+    check("bozuk sürüm reddi", ["", "1.2", "1.2.3.4", "1.2.x", "v1..2", "1.2.3-beta", "1.2.9999999", "-1.2.3"].allSatisfy { Update.parts($0) == nil })
+    let data = Data("dmg".utf8), h = "cb7dc44b1c6a1d4f6f9a3b5a2d4c4ef0"
+    let real = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    func rel(_ v: String, sha: String? = nil, body: String? = nil, url: String? = nil, draft: Bool = false, size: Int = 3) -> [String: Any] {
+        ["tag_name": "v" + v, "draft": draft, "prerelease": true, "body": body ?? "SHA-256: \(real)", "assets": [["name": "ZipMan-\(v).dmg", "size": size,
+          "digest": "sha256:" + (sha ?? real), "browser_download_url": url ?? "https://github.com/hilmiesen/ZipMan/releases/download/v\(v)/ZipMan-\(v).dmg"] as [String: Any]]] }
+    func pick(_ r: [[String: Any]]) throws -> String? { try Update.latest(JSONSerialization.data(withJSONObject: r), current: "0.7.0")?.version }
+    check("en yeni seçilir", try pick([rel("0.7.1"), rel("0.10.0"), rel("0.9.0"), rel("0.7.0")]) == "0.10.0")
+    check("aynı/eski önerilmez", try pick([rel("0.7.0"), rel("0.6.0")]) == nil)
+    check("taslak atlanır", try pick([rel("0.8.0", draft: true)]) == nil)
+    check("yabancı adres atlanır", try pick([rel("0.8.0", url: "https://example.com/ZipMan-0.8.0.dmg")]) == nil)
+    check("nottaki SHA farklıysa atlanır", try pick([rel("0.8.0", body: "x")]) == nil && pick([rel("0.8.0", sha: h)]) == nil)
+    check("aşırı boyut atlanır", try pick([rel("0.8.0", size: Update.maxSize + 1)]) == nil)
+    let u = Update(version: "0.8.0", file: "x.dmg", url: Update.feed, size: 3, sha256: real), to = out("indir ş.dmg")
+    check("bozuk indirme reddi", fails { try u.save(Data("dmh".utf8), to: to) } != "ok" && !has("indir ş.dmg"))
+    try u.save(data, to: to)
+    var q = [CChar](repeating: 0, count: 200); getxattr(to.path, "com.apple.quarantine", &q, 199, 0, 0)
+    check("indirme karantinalı", String(cString: q).hasPrefix("0081;") && String(cString: q).contains(";ZipMan;"))
+    try u.save(data, to: to)
+    check("yazılan içerik aynı, kalıntı yok", try Data(contentsOf: to) == data && !fm.contentsOfDirectory(atPath: d.path).contains { $0.hasPrefix(".zipman-") })
 } catch { print("✗ beklenmeyen hata:", error); bad += 1 }
 print(bad == 0 ? "TÜMÜ GEÇTİ" : "\(bad) BAŞARISIZ"); exit(bad == 0 ? 0 : 1)

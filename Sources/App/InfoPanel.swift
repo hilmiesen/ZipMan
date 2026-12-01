@@ -88,7 +88,7 @@ final class InfoPanel: NSObject {
     static func forArchive(_ a: Archive) -> InfoPanel {
         let attrs = try? FileManager.default.attributesOfItem(atPath: a.original.resolvingSymlinksInPath().path)
         let disk = (attrs?[.size] as? NSNumber)?.int64Value, size = a.root.size ?? 0, c = count(a.root)
-        var sizes: Section = [("Archive size", sizeText(disk)), ("Unpacked size", sizeText(size))]
+        var sizes: Section = [("Archive Size", sizeText(disk)), ("Unpacked Size", sizeText(size))]
         if let disk, size > 0, !a.isVolume { sizes.append(("Compression", ratio(disk, size))) }
         var general: Section = [("Type", a.type), ("Files", num(c.files)), ("Folders", num(c.dirs)),
                                 ("Encrypted", anyEncrypted(a.root) ? "Yes" : "No"), ("Editable", a.readOnlyReason.map { "No – " + $0 } ?? "Yes")]
@@ -102,7 +102,7 @@ final class InfoPanel: NSObject {
             let n = s[0]
             var sizes: Section = [("Size", sizeText(n.size))]
             if let p = n.packed, p > 0 || n.size == 0 {
-                sizes.append(("Packed size", sizeText(p) + (p > (n.size ?? 0) + 1024 ? " – shared by a solid block" : "")))
+                sizes.append(("Packed Size", sizeText(p) + (p > (n.size ?? 0) + 1024 ? " – shared by a solid block" : "")))
                 if let z = n.size, z > 0, p <= z { sizes.append(("Compression", ratio(p, z))) }
             }
             var g: Section = []
@@ -114,7 +114,7 @@ final class InfoPanel: NSObject {
         }
         let files = s.reduce(0) { $0 + ($1.isDir ? count($1).files : 1) }, dirs = s.reduce(0) { $0 + ($1.isDir ? 1 + count($1).dirs : 0) }
         return InfoPanel(icon: NSImage(named: NSImage.multipleDocumentsName) ?? NSImage(), title: "\(s.count) items", subtitle: "Selection",
-                         sections: [[("Total size", sizeText(s.reduce(0) { $0 + ($1.size ?? 0) }))],
+                         sections: [[("Total Size", sizeText(s.reduce(0) { $0 + ($1.size ?? 0) }))],
                                     [("Files", num(files)), ("Folders", num(dirs)), ("Encrypted", s.contains(where: anyEncrypted) ? "Yes" : "No")]])
     }
 }

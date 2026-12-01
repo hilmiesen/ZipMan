@@ -23,7 +23,7 @@ func showFailure(_ title: String, _ e: Error) {
 
 func askPassword(_ name: String, wrong: Bool) -> String? {
     let a = NSAlert()
-    a.messageText = wrong ? "Wrong password, try again" : "Password required"
+    a.messageText = wrong ? "Wrong password, try again" : "Password Required"
     a.informativeText = name
     let f = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
     a.accessoryView = f
@@ -42,7 +42,7 @@ func conflictAsker() -> (String) -> Archive.Conflict {
             a.messageText = "“\(name)” already exists"
             a.informativeText = "The destination already contains an item with this name."
             ["Keep Both", "Replace", "Skip", "Cancel"].forEach { a.addButton(withTitle: $0) }
-            a.showsSuppressionButton = true; a.suppressionButton?.title = "Apply to all"
+            a.showsSuppressionButton = true; a.suppressionButton?.title = "Apply to All"
             NSApp.activate(ignoringOtherApps: true)
             let r = a.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
             let c: Archive.Conflict = [.keepBoth, .replace, .skip, .cancel][min(max(r, 0), 3)]
@@ -126,7 +126,7 @@ func testAll(_ urls: [URL]) {
             let a = try Archive(u, password: pw, job: job)
             try a.test(job: job)
             return a.fileCount
-        }, done: { n, _ in _ = alert("Archive is OK", "\(u.lastPathComponent)\n\(n) files tested, no errors.") })
+        }, done: { n, _ in _ = alert("Archive Is OK", "\(u.lastPathComponent)\n\(n) files tested, no errors.") })
     }
 }
 
@@ -407,7 +407,7 @@ final class ArchiveWindow: NSWindowController, NSTableViewDataSource, NSTableVie
     @objc func test() {
         let a = archive
         Task.run("Test", name: a.original.lastPathComponent, password: a.password, on: window, { job, pw in a.password = pw; try a.test(job: job) },
-                 done: { _, _ in _ = alert("Archive is OK", "\(a.fileCount) files tested, no errors.") })
+                 done: { _, _ in _ = alert("Archive Is OK", "\(a.fileCount) files tested, no errors.") })
     }
 
     @objc func info() {
@@ -601,6 +601,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         launched = true
         DispatchQueue.main.async { if self.windows.isEmpty && !Task.busy && !self.fromFinderMenu { self.welcome(); self.openPanel() } }
+        Updater.shared.start()
     }
     func application(_ a: NSApplication, open urls: [URL]) { urls.filter(\.isFileURL).forEach(open) }
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows v: Bool) -> Bool { if !v { openPanel() }; return true }
@@ -660,7 +661,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func closed(_ w: ArchiveWindow) { DispatchQueue.main.async { self.windows.removeAll { $0 === w }; self.quitIfIdle() } }
     /// Sağ tuştan başlayan iş bitince uygulama arkada açık kalmaz.
     func quitIfIdle() {
-        DispatchQueue.main.async { if self.launched && self.fromFinderMenu && self.windows.isEmpty && self.hashWindows.isEmpty && !Task.busy { NSApp.terminate(nil) } }
+        DispatchQueue.main.async { if self.launched && self.fromFinderMenu && self.windows.isEmpty && self.hashWindows.isEmpty && !Task.busy && !Updater.shared.busy { NSApp.terminate(nil) } }
     }
     @objc func openPanel() {
         let p = NSOpenPanel(); p.allowsMultipleSelection = true; p.message = "Choose an archive to open"; p.prompt = "Open"
@@ -713,6 +714,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             add(m, "About ZipMan", #selector(about), "", self)
             add(m, "ZipMan License", #selector(ownLicense), "", self)
             add(m, "7-Zip License", #selector(licenses), "", self)
+            m.addItem(.separator())
+            add(m, "Check for Updates…", #selector(Updater.checkNow), "", Updater.shared)
+            add(m, "Check for Updates Automatically", #selector(Updater.toggle), "", Updater.shared)
             m.addItem(.separator())
             add(m, "Make Default Archive App…", #selector(makeDefault), "", self)
             add(m, "Finder Extension Settings…", #selector(extensionSettings), "", self)

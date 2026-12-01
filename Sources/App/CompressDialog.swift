@@ -4,9 +4,9 @@ import AppKit
 final class CompressDialog: NSObject {
     private let name = NSTextField(), format = NSPopUpButton(), level = NSPopUpButton(), volume = NSPopUpButton()
     private let pw1 = NSSecureTextField(), pw2 = NSSecureTextField()
-    private let hide = NSButton(checkboxWithTitle: "Encrypt file names (7z)", target: nil, action: nil)
+    private let hide = NSButton(checkboxWithTitle: "Encrypt File Names (7z)", target: nil, action: nil)
     private static let levels = [("Store", 0), ("Fastest", 1), ("Fast", 3), ("Normal", 5), ("Maximum", 7), ("Ultra", 9)]
-    private static let volumes = [("Don't split", ""), ("10 MB", "10m"), ("25 MB", "25m"), ("100 MB", "100m"), ("700 MB", "700m"), ("1 GB", "1g"), ("4 GB (FAT32)", "4095m")]
+    private static let volumes = [("Don't Split", ""), ("10 MB", "10m"), ("25 MB", "25m"), ("100 MB", "100m"), ("700 MB", "700m"), ("1 GB", "1g"), ("4 GB (FAT32)", "4095m")]
 
     static func ask(_ items: [URL]) -> (String, CompressOptions)? {
         let d = CompressDialog() // format.target zayıf referans; pencere boyunca yaşamalı
@@ -41,7 +41,7 @@ final class CompressDialog: NSObject {
         level.addItems(withTitles: Self.levels.map(\.0)); level.selectItem(at: 3)
         volume.addItems(withTitles: Self.volumes.map(\.0))
         format.target = self; format.action = #selector(update)
-        let fields: [(String, NSView)] = [("Archive name:", name), ("Format:", format), ("Level:", level), ("Split to volumes:", volume), ("Password:", pw1), ("Reenter password:", pw2)]
+        let fields: [(String, NSView)] = [("Archive Name:", name), ("Format:", format), ("Level:", level), ("Split to Volumes:", volume), ("Password:", pw1), ("Reenter Password:", pw2)]
         var rows: [[NSView]] = fields.map { [NSTextField(labelWithString: $0.0), $0.1] }
         rows.append([NSGridCell.emptyContentView, hide])
         let g = NSGridView(views: rows)
