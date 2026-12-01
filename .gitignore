@@ -1,0 +1,21 @@
+# Derleme çıktısı
+build/
+*.dmg
+
+# macOS
+.DS_Store
+
+# İmza ve kimlik bilgileri asla depoya girmesin
+*.p12
+*.p8
+*.pem
+*.key
+*.cer
+*.certSigningRequest
+*.keychain*
+*.mobileprovision
+*.provisionprofile
+.env*
+
+__pycache__/
+.claude/
